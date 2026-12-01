@@ -1,6 +1,6 @@
 import './styles.css';
 import { WHATSAPP, empresa, imagens, servicos } from './data.js';
-import { carregarBrinquedosWix } from './wix-cms.js';
+import { carregarBrinquedosWix, carregarReformasWix } from './wix-cms.js';
 
 const paginas = [
   ['index.html', 'Início', 'home'],
@@ -54,7 +54,7 @@ const cabecalho = () => `<header>
   </div>
 </header>`;
 
-const botaoWhatsAppFlutuante = () => `<a class="whatsapp-float" href="${linkWhatsApp()}" target="_blank" rel="noopener noreferrer" aria-label="Fale com a Mimo Recreações pelo WhatsApp">
+const botaoWhatsAppFlutuante = () => `<a class="whatsapp-float" href="${linkWhatsApp(atual === 'reformas' ? 'Olá! Gostaria de consultar uma reforma de brinquedo inflável. Posso enviar fotos ou um vídeo para avaliação?' : undefined)}" target="_blank" rel="noopener noreferrer" aria-label="Fale com a Mimo Recreações pelo WhatsApp">
   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.2 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.8a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.84.58 2.8.7A2 2 0 0 1 22 16.92Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
@@ -77,8 +77,8 @@ const rodape = () => `<footer>
   <div class="wrap copyright"><p>© ${new Date().getFullYear()} ${empresa.nome}</p></div>
 </footer>`;
 
-const botaoWhatsApp = (rotulo = 'Falar pelo WhatsApp') =>
-  `<a class="btn" href="${linkWhatsApp()}" target="_blank" rel="noopener noreferrer">${rotulo}</a>`;
+const botaoWhatsApp = (rotulo = 'Falar pelo WhatsApp', mensagem) =>
+  `<a class="btn" href="${linkWhatsApp(mensagem)}" target="_blank" rel="noopener noreferrer">${rotulo}</a>`;
 
 const cardServico = (servico) => `<article class="card">
   <div class="corpo">
@@ -175,16 +175,109 @@ const paginasHtml = {
     </div>
   </section>`,
 
-  reformas: () => `<section>
-    <div class="wrap pagina-conteudo">
-      <p class="sobretitulo">Serviço Mimo Recreações</p>
-      <h1>Reformas</h1>
-      <p class="introducao">A Mimo Recreações também trabalha com reformas de brinquedos. Entre em contato para conversar sobre o serviço.</p>
-      <div class="aviso-catalogo">
-        <h2>Fale sobre a sua necessidade</h2>
-        <p>Envie uma mensagem para a equipe e consulte as informações sobre reformas.</p>
-        ${botaoWhatsApp('Consultar reformas')}
+  reformas: () => `<section class="reformas-pagina">
+    <div class="wrap">
+      <div class="reformas-hero">
+        <div class="reformas-intro">
+          <p class="sobretitulo">Reforma de brinquedos infláveis</p>
+          <h1>Seu inflável merece <span>mais diversão</span></h1>
+          <p class="introducao">A Mimo Recreações faz reformas de brinquedos infláveis com solda eletrônica e costura. Conte o que aconteceu e converse com a equipe sobre uma avaliação.</p>
+          <div class="acoes">${botaoWhatsApp('Pedir uma avaliação', 'Olá! Gostaria de consultar uma reforma de brinquedo inflável. O brinquedo é __ e o problema é __. Posso enviar fotos ou um vídeo para avaliação?')}</div>
+          <p class="reformas-nota">Cada brinquedo é avaliado para entender qual reparo é adequado.</p>
+        </div>
+        <div class="reformas-destaque" aria-label="Reformas de infláveis com solda eletrônica e costura">
+          <span class="reformas-selo">Mimo Recreações</span>
+          <strong>Mais cuidado<br>para brincar<br>de novo</strong>
+          <div class="reformas-etiquetas"><span>Solda eletrônica</span><span>Costura</span></div>
+        </div>
       </div>
+    </div>
+  </section>
+  <section class="reformas-servicos">
+    <div class="wrap">
+      <div class="titulo-secao">
+        <p class="sobretitulo">Técnicas de reparo</p>
+        <h2>Dois jeitos de reformar</h2>
+        <p class="introducao">O tipo de reparo depende do brinquedo e do que precisa ser consertado. Fale com a equipe para entender as possibilidades.</p>
+      </div>
+      <div class="grid reformas-grid">
+        <article class="card reforma-card reforma-solda">
+          <span class="reforma-numero" aria-hidden="true">01</span>
+          <div class="corpo">
+            <span class="tag">Reparo de infláveis</span>
+            <h3>Solda eletrônica</h3>
+            <p>Serviço de solda eletrônica para reformas de brinquedos infláveis. Envie fotos ou um vídeo para a equipe conhecer o caso.</p>
+          </div>
+        </article>
+        <article class="card reforma-card reforma-costura">
+          <span class="reforma-numero" aria-hidden="true">02</span>
+          <div class="corpo">
+            <span class="tag">Reparo de infláveis</span>
+            <h3>Costura</h3>
+            <p>A reforma também pode ser feita com costura. A equipe conversa com você para avaliar o brinquedo e o reparo necessário.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="reformas-carousel-section">
+    <div class="wrap">
+      <div class="titulo-secao">
+        <p class="sobretitulo">Bastidores da reforma</p>
+        <h2>Veja o trabalho acontecendo</h2>
+        <p class="introducao">Fotos da equipe reformando brinquedos infláveis, atualizadas pela coleção da Mimo no Wix.</p>
+      </div>
+      <div class="reformas-carousel" data-wix-reformas-carousel role="region" aria-roledescription="carrossel" aria-label="Fotos da equipe reformando brinquedos infláveis">
+        <p class="catalogo-status" role="status">Carregando fotos das reformas...</p>
+      </div>
+    </div>
+  </section>
+  <section class="reformas-registros">
+    <div class="wrap">
+      <div class="titulo-secao">
+        <p class="sobretitulo">Trabalho de perto</p>
+        <h2>Antes e depois</h2>
+        <p class="introducao">Estamos preparando uma coleção de reformas para mostrar os brinquedos antes e depois do reparo.</p>
+      </div>
+      <div class="reformas-galeria-vazia">
+        <div class="reformas-comparacao" aria-hidden="true">
+          <div><span>Antes</span><strong>Fotos em breve</strong></div>
+          <div><span>Depois</span><strong>Fotos em breve</strong></div>
+        </div>
+        <div class="reformas-registro-texto">
+          <span class="tag">Galeria de reformas</span>
+          <h3>Registros reais, assim que estiverem disponíveis</h3>
+          <p>As fotos de antes e depois serão adicionadas aqui quando a equipe compartilhar os primeiros trabalhos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="reformas-videos">
+    <div class="wrap reformas-videos-layout">
+      <div class="reformas-video-poster" aria-hidden="true">
+        <span class="reformas-play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5z"/></svg></span>
+        <span class="reformas-video-legenda">Vídeos de reformas</span>
+      </div>
+      <div class="reformas-video-texto">
+        <p class="sobretitulo">Veja o trabalho</p>
+        <h2>Vídeos na página</h2>
+        <p class="introducao">Também vamos incluir vídeos das reformas para mostrar os reparos de perto. Os vídeos aparecerão aqui assim que forem enviados.</p>
+      </div>
+    </div>
+  </section>
+  <section class="reformas-passo">
+    <div class="wrap reformas-passo-layout">
+      <div>
+        <p class="sobretitulo">Fale com a equipe</p>
+        <h2>Como pedir uma avaliação</h2>
+        <p class="introducao">Uma foto ou um vídeo ajuda a explicar o que aconteceu com o brinquedo.</p>
+      </div>
+      <ol class="reformas-lista">
+        <li><span>1</span><div><strong>Conte qual é o brinquedo</strong><p>Informe o tipo de inflável que precisa de reforma.</p></div></li>
+        <li><span>2</span><div><strong>Mostre o que aconteceu</strong><p>Envie fotos ou um vídeo pelo WhatsApp e descreva o problema.</p></div></li>
+        <li><span>3</span><div><strong>Converse sobre o reparo</strong><p>A equipe pode entender o caso e orientar você sobre os próximos passos.</p></div></li>
+      </ol>
+      ${botaoWhatsApp('Conversar sobre uma reforma', 'Olá! Gostaria de pedir uma avaliação para reformar um brinquedo inflável. Posso enviar fotos ou um vídeo?')}
     </div>
   </section>`,
 
@@ -280,6 +373,7 @@ document.body.prepend(camadaBolinhas);
 const gradeCatalogo = [...document.querySelectorAll('[data-wix-products]')];
 const galeriaCatalogo = $('[data-wix-gallery]');
 const statusGaleria = $('[data-wix-gallery-status]');
+const galeriaReformas = $('[data-wix-reformas-carousel]');
 const seletorBrinquedo = $('#selecionar-brinquedo');
 const botaoAdicionarBrinquedo = $('#adicionar-brinquedo');
 const feedbackCarrinho = $('#cart-feedback');
@@ -292,6 +386,108 @@ const mostrarStatus = (container, mensagem, erro = false) => {
   status.textContent = mensagem;
   container.replaceChildren(status);
   container.setAttribute('aria-busy', 'false');
+};
+
+const mostrarCarrosselReformas = (reformas) => {
+  if (!galeriaReformas) return;
+  if (!reformas.length) {
+    mostrarStatus(galeriaReformas, 'As fotos das reformas serão exibidas aqui assim que forem publicadas no Wix.');
+    return;
+  }
+
+  galeriaReformas.innerHTML = `<div class="reformas-slides" aria-live="off">${reformas.map((reforma, indice) => `<figure class="reformas-slide"${indice ? ' hidden' : ''} role="group" aria-roledescription="slide" aria-label="${indice + 1} de ${reformas.length}">
+    <img src="${esc(reforma.imagem)}" alt="${esc(reforma.alt)}"${indice ? ' loading="lazy"' : ' fetchpriority="high"'}>
+    <figcaption><strong>${esc(reforma.titulo)}</strong>${reforma.legenda ? `<span>${esc(reforma.legenda)}</span>` : ''}</figcaption>
+  </figure>`).join('')}</div>
+  <div class="reformas-carousel-controles"${reformas.length === 1 ? ' hidden' : ''}>
+    <button class="reformas-seta" type="button" data-reforma-prev aria-label="Foto anterior">←</button>
+    <div class="reformas-pontos" aria-label="Escolher foto">${reformas.map((reforma, indice) => `<button type="button" data-reforma-slide="${indice}" aria-label="Mostrar foto ${indice + 1}: ${esc(reforma.titulo)}"${indice === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
+    <span class="reformas-contador" aria-live="polite">1 / ${reformas.length}</span>
+    <button class="reformas-auto" type="button" data-reforma-toggle>...</button>
+    <button class="reformas-seta" type="button" data-reforma-next aria-label="Próxima foto">→</button>
+  </div>`;
+
+  if (reformas.length < 2) return;
+
+  const slides = [...galeriaReformas.querySelectorAll('.reformas-slide')];
+  const pontos = [...galeriaReformas.querySelectorAll('[data-reforma-slide]')];
+  const contador = galeriaReformas.querySelector('.reformas-contador');
+  const botaoAuto = galeriaReformas.querySelector('[data-reforma-toggle]');
+  const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let slideAtual = 0;
+  let temporizador;
+  let mouseSobre = false;
+  let focoDentro = false;
+  let pausadoPorUsuario = false;
+
+  const mostrarSlide = (indice) => {
+    slideAtual = (indice + slides.length) % slides.length;
+    slides.forEach((slide, i) => { slide.hidden = i !== slideAtual; });
+    pontos.forEach((ponto, i) => {
+      if (i === slideAtual) ponto.setAttribute('aria-current', 'true');
+      else ponto.removeAttribute('aria-current');
+    });
+    contador.textContent = `${slideAtual + 1} / ${slides.length}`;
+  };
+
+  const parar = () => {
+    window.clearInterval(temporizador);
+    temporizador = undefined;
+  };
+  const atualizarBotaoAuto = () => {
+    botaoAuto.disabled = movimentoReduzido.matches;
+    botaoAuto.textContent = movimentoReduzido.matches
+      ? 'Movimento reduzido'
+      : pausadoPorUsuario ? 'Reproduzir' : 'Pausar';
+    botaoAuto.setAttribute('aria-label', movimentoReduzido.matches
+      ? 'Reprodução automática desativada pela preferência de movimento reduzido'
+      : pausadoPorUsuario ? 'Retomar reprodução automática' : 'Pausar reprodução automática');
+  };
+  const iniciar = () => {
+    parar();
+    atualizarBotaoAuto();
+    if (!movimentoReduzido.matches && !document.hidden && !mouseSobre && !focoDentro && !pausadoPorUsuario) {
+      temporizador = window.setInterval(() => mostrarSlide(slideAtual + 1), 5000);
+    }
+  };
+
+  botaoAuto.addEventListener('click', () => {
+    pausadoPorUsuario = !pausadoPorUsuario;
+    iniciar();
+  });
+  galeriaReformas.querySelector('[data-reforma-prev]').addEventListener('click', () => {
+    mostrarSlide(slideAtual - 1);
+    iniciar();
+  });
+  galeriaReformas.querySelector('[data-reforma-next]').addEventListener('click', () => {
+    mostrarSlide(slideAtual + 1);
+    iniciar();
+  });
+  pontos.forEach((ponto, indice) => ponto.addEventListener('click', () => {
+    mostrarSlide(indice);
+    iniciar();
+  }));
+  galeriaReformas.addEventListener('mouseenter', () => {
+    mouseSobre = true;
+    parar();
+  });
+  galeriaReformas.addEventListener('mouseleave', () => {
+    mouseSobre = false;
+    iniciar();
+  });
+  galeriaReformas.addEventListener('focusin', () => {
+    focoDentro = true;
+    parar();
+  });
+  galeriaReformas.addEventListener('focusout', (evento) => {
+    if (!galeriaReformas.contains(evento.relatedTarget)) {
+      focoDentro = false;
+      iniciar();
+    }
+  });
+  document.addEventListener('visibilitychange', iniciar);
+  movimentoReduzido.addEventListener('change', iniciar);
+  iniciar();
 };
 
 const salvarCarrinho = () => {
@@ -472,6 +668,14 @@ if (gradeCatalogo.length || galeriaCatalogo || seletorBrinquedo) {
         statusOrcamento.classList.add('catalogo-erro');
         statusOrcamento.textContent = 'Não foi possível carregar os brinquedos para o orçamento.';
       }
+    });
+}
+if (galeriaReformas) {
+  carregarReformasWix()
+    .then(mostrarCarrosselReformas)
+    .catch((erro) => {
+      console.error('Não foi possível carregar as fotos de reformas do Wix.', erro);
+      mostrarStatus(galeriaReformas, 'Não foi possível carregar as fotos das reformas. Confira a coleção e tente novamente.', true);
     });
 }
 

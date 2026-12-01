@@ -2,6 +2,7 @@ import { items } from '@wix/data';
 import { createClient, OAuthStrategy } from '@wix/sdk';
 
 const collectionId = 'Brinquedos';
+const reformasCollectionId = 'Reformas';
 const clientId = import.meta.env.VITE_WIX_CLIENT_ID;
 let wixClient;
 
@@ -55,6 +56,31 @@ const mapProduct = (item) => {
   };
 };
 
+const mapReforma = (item) => {
+  const record = item?.data && typeof item.data === 'object' ? item.data : item;
+  const title = getField(record, 'title', 'Title', 'titulo', 'Titulo');
+  const image = imageUrl(getField(record, 'image', 'Image', 'foto', 'Foto'));
+
+  if (typeof title !== 'string' || !title.trim()) {
+    throw new Error('A coleção Reformas contém um item sem título.');
+  }
+  if (!image) {
+    throw new Error(`O registro "${title.trim()}" da coleção Reformas não tem uma imagem válida.`);
+  }
+
+  const rawOrder = getField(record, 'ordem', 'Order');
+  const order = rawOrder === '' ? null : Number(rawOrder);
+
+  return {
+    id: String(item?._id || item?.id || record._id || title),
+    titulo: title.trim(),
+    imagem: image,
+    alt: String(getField(record, 'imagem_alt', 'Image Alt Text', 'imageAltText') || title).trim(),
+    legenda: String(getField(record, 'description', 'Description', 'legenda', 'Legenda') || '').trim(),
+    ordem: Number.isFinite(order) ? order : null,
+  };
+};
+
 const getWixClient = () => {
   if (!clientId) {
     throw new Error('Configure VITE_WIX_CLIENT_ID no arquivo .env.local.');
@@ -83,4 +109,19 @@ export async function carregarBrinquedosWix() {
   }
 
   return brinquedos;
+}
+
+export async function carregarReformasWix() {
+  const result = await getWixClient().items
+    .query(reformasCollectionId)
+    .limit(100)
+    .find();
+
+  const reformas = result.items.map(mapReforma);
+
+  if (reformas.every((reforma) => reforma.ordem !== null)) {
+    reformas.sort((a, b) => a.ordem - b.ordem);
+  }
+
+  return reformas;
 }

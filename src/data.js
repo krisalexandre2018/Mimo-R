@@ -24,7 +24,7 @@ export const servicos = [
   },
   {
     titulo: 'Reformas',
-    texto: 'Entre em contato para conversar sobre reformas de brinquedos.',
+    texto: 'Reformas de brinquedos infláveis com solda eletrônica e costura.',
     pagina: 'reformas.html',
   },
 ];
