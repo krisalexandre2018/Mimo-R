@@ -67,8 +67,9 @@ header {
   gap: 1rem 2rem;
   padding-block: .8rem;
 }
-.logo { color: var(--branco); font: 700 1.45rem var(--display); text-decoration: none; white-space: nowrap; }
-.logo::first-letter { color: var(--rosa); }
+.logo { display: inline-flex; flex: 0 0 auto; align-items: center; text-decoration: none; }
+.logo img { display: block; width: 150px; height: 68px; object-fit: contain; }
+.rodape .logo img { width: 180px; height: 90px; }
 nav { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; }
 nav a { padding: .3rem 0; border-bottom: 2px solid transparent; text-decoration: none; font-weight: 700; }
 nav a:hover, nav a[aria-current="page"] { color: var(--rosa); border-color: var(--amarelo); text-shadow: 0 0 14px rgb(245 0 87 / 65%); }
@@ -234,10 +235,7 @@ section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .reformas-carousel > .catalogo-status { align-self: center; padding: 2rem; }
 .reformas-slide { position: relative; aspect-ratio: 4 / 3; margin: 0; }
 .reformas-slide[hidden], .reformas-carousel-controles[hidden] { display: none; }
-.reformas-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
-.reformas-slide figcaption { position: absolute; right: 0; bottom: 0; left: 0; display: grid; gap: .2rem; padding: 2rem 1.4rem 1.2rem; background: linear-gradient(transparent, rgb(5 4 10 / 90%)); }
-.reformas-slide figcaption strong { font: 700 1.4rem var(--display); }
-.reformas-slide figcaption span { color: var(--texto-suave); }
+.reformas-slide img { position: absolute; inset: 0; width: 100%; height: 100%; background: #100a1c; object-fit: contain; object-position: center; }
 .reformas-carousel-controles { display: flex; min-height: 64px; align-items: center; justify-content: center; gap: 1rem; padding: .65rem 1rem; border-top: 1px solid rgb(255 255 255 / 10%); }
 .reformas-seta { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border: 1px solid rgb(255 255 255 / 22%); border-radius: 50%; background: transparent; color: var(--branco); font: 700 1.25rem var(--texto); cursor: pointer; }
 .reformas-seta:hover { border-color: var(--amarelo); color: var(--amarelo); }
@@ -249,12 +247,14 @@ section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
 .reformas-auto:hover:not(:disabled) { border-color: var(--amarelo); color: var(--amarelo); }
 .reformas-auto:disabled { cursor: default; opacity: .7; }
 .reformas-registros { padding-bottom: 3rem; }
-.reformas-galeria-vazia { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(240px, .85fr); align-items: center; gap: clamp(1.5rem, 4vw, 3rem); margin-top: 2rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid rgb(255 255 255 / 12%); border-radius: 1.5rem; background: var(--roxo); }
+.reformas-galeria-vazia { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1.25rem; margin-top: 2rem; }
+.reformas-par { display: grid; align-content: start; gap: .85rem; min-width: 0; padding: 1rem; border: 1px solid rgb(255 255 255 / 12%); border-radius: 1.5rem; background: var(--roxo); }
+.reformas-par h3 { font-size: 1.3rem; }
+.reformas-par > p { color: var(--texto-suave); font-size: .95rem; }
 .reformas-comparacao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.reformas-comparacao > div { display: grid; min-height: 220px; align-content: space-between; justify-items: start; gap: 1rem; padding: 1rem; overflow: hidden; border: 1px solid rgb(255 255 255 / 12%); border-radius: 1rem; background: radial-gradient(ellipse at 80% 10%, rgb(0 149 235 / 20%), transparent 58%), #100a1c; }
-.reformas-comparacao > div:last-child { background: radial-gradient(ellipse at 80% 10%, rgb(245 0 87 / 20%), transparent 58%), #100a1c; }
-.reformas-comparacao span { padding: .3rem .6rem; border-radius: 999px; background: rgb(5 4 10 / 65%); color: var(--amarelo); font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.reformas-comparacao strong { color: var(--texto-suave); font-size: .95rem; }
+.reformas-comparacao figure { position: relative; overflow: hidden; margin: 0; border-radius: 1rem; background: #100a1c; }
+.reformas-comparacao img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: center; }
+.reformas-comparacao figcaption { position: absolute; right: .6rem; bottom: .6rem; padding: .3rem .6rem; border-radius: 999px; background: rgb(5 4 10 / 80%); color: var(--amarelo); font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 .reformas-registro-texto { display: grid; justify-items: start; gap: .8rem; }
 .reformas-registro-texto p, .reformas-video-texto p { color: var(--texto-suave); }
 .reformas-videos { padding-top: 3rem; background: linear-gradient(180deg, transparent, rgb(22 11 43 / 55%)); }
@@ -361,6 +361,7 @@ footer { margin-top: 2rem; padding: 2.5rem 0 1rem; background: #160a1d; }
 
 @media (max-width: 760px) {
   .cabecalho { align-items: center; flex-direction: row; }
+  .cabecalho .logo img { width: 128px; height: 62px; }
   .nav-toggle {
     display: flex;
     width: 44px;

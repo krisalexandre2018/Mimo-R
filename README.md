@@ -48,10 +48,10 @@ Os visitantes podem adicionar cada brinquedo uma vez ao carrinho de orçamento. 
 O carrossel da página `reformas.html` lê a coleção `Reformas` do Wix e troca a foto automaticamente a cada 5 segundos. Também oferece botões para avançar, voltar, escolher uma foto e pausar/retomar; pausa ao passar o mouse ou focar os controles e respeita a preferência do visitante por movimento reduzido.
 
 Para cadastrar fotos:
-1. No painel do Wix, abra **CMS / Gerenciador de conteúdo** e crie uma coleção de vários itens. Use `Reformas` como ID da coleção (não apenas como nome visível).
-2. Use o campo padrão de título da coleção (`title`) para o título da foto e crie estes campos com estas chaves internas exatas: `image` (Imagem), `description` (Texto, legenda opcional), `ordem` (Número, opcional) e `imagem_alt` (Texto alternativo opcional). Os nomes exibidos podem ser em português; o que precisa corresponder é a chave interna.
-3. Adicione um item por foto dos bastidores. Dê um título claro, envie a imagem, escreva uma legenda se desejar e numere `ordem` (1, 2, 3...) para controlar a sequência.
-4. Publique os itens e configure a coleção para permitir leitura pública. Mantenha criação, edição e exclusão restritas à equipe.
+1. No painel do Wix, abra **CMS / Gerenciador de conteúdo** e use a coleção de vários itens cujo ID é `Reformas`.
+2. Use o campo padrão de título da coleção (`title`) e os campos já criados: `image` (Imagem), `description` (Texto, legenda opcional), `ordem` (Número) e `imagem_alt` (Texto alternativo opcional).
+3. Adicione um item por foto. Fotos de bastidores que não fazem parte de um par “antes/depois” aparecem no carrossel. Para comparar, use títulos no formato `Imagem 1 Antes` e `Imagem 1 Depois`; os números identificam cada par.
+4. Preencha `ordem` para ordenar as imagens, publique os itens e permita leitura pública da coleção. Mantenha criação, edição e exclusão restritas à equipe. Linhas sem título e sem imagem são ignoradas.
 
 As imagens sem `ordem` são exibidas na ordem devolvida pelo Wix; se todas tiverem `ordem`, o carrossel segue essa numeração. O limite carregado é de 100 itens. O conteúdo é lido publicamente no navegador; não inclua dados pessoais ou informações privadas nas legendas. Se a coleção estiver vazia, a página mostra uma mensagem informativa em vez de fotos de exemplo.
 

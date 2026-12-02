@@ -13,6 +13,12 @@ const paginas = [
 
 const atual = document.body.dataset.page;
 const $ = (seletor) => document.querySelector(seletor);
+const logoSrc = new URL('../Logo/LOGO MIMO.png', import.meta.url).href;
+const faviconSrc = new URL('../Logo/LOGO-MIMO_edited_edited.ico', import.meta.url).href;
+const favicon = document.createElement('link');
+favicon.rel = 'icon';
+favicon.href = faviconSrc;
+document.head.append(favicon);
 const esc = (texto) => String(texto).replace(/[&<>"']/g, (caractere) => ({
   '&': '&amp;',
   '<': '&lt;',
@@ -44,7 +50,7 @@ const brinquedosPorId = new Map();
 
 const cabecalho = () => `<header>
   <div class="wrap cabecalho">
-    <a class="logo" href="index.html" aria-label="${empresa.nome} - início">${empresa.nome}</a>
+    <a class="logo" href="index.html" aria-label="${empresa.nome} - início"><img src="${logoSrc}" alt=""></a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-controls="nav-principal" aria-expanded="false" aria-label="Abrir menu">
       <span></span><span></span><span></span>
     </button>
@@ -64,7 +70,7 @@ const botaoWhatsAppFlutuante = () => `<a class="whatsapp-float" href="${linkWhat
 const rodape = () => `<footer>
   <div class="wrap rodape">
     <div>
-      <a class="logo" href="index.html">${empresa.nome}</a>
+      <a class="logo" href="index.html"><img src="${logoSrc}" alt="${empresa.nome}"></a>
       <p>Locação de brinquedos, recreação infantil e reformas.</p>
       <p>Atendemos ${empresa.regiao}.</p>
     </div>
@@ -235,20 +241,12 @@ const paginasHtml = {
   <section class="reformas-registros">
     <div class="wrap">
       <div class="titulo-secao">
-        <p class="sobretitulo">Trabalho de perto</p>
+        <p class="sobretitulo">O resultado do trabalho</p>
         <h2>Antes e depois</h2>
-        <p class="introducao">Estamos preparando uma coleção de reformas para mostrar os brinquedos antes e depois do reparo.</p>
+        <p class="introducao">Acompanhe algumas reformas de brinquedos infláveis.</p>
       </div>
-      <div class="reformas-galeria-vazia">
-        <div class="reformas-comparacao" aria-hidden="true">
-          <div><span>Antes</span><strong>Fotos em breve</strong></div>
-          <div><span>Depois</span><strong>Fotos em breve</strong></div>
-        </div>
-        <div class="reformas-registro-texto">
-          <span class="tag">Galeria de reformas</span>
-          <h3>Registros reais, assim que estiverem disponíveis</h3>
-          <p>As fotos de antes e depois serão adicionadas aqui quando a equipe compartilhar os primeiros trabalhos.</p>
-        </div>
+      <div class="reformas-galeria-vazia" data-wix-reformas-pares aria-live="polite">
+        <p class="catalogo-status" role="status">Carregando fotos de antes e depois...</p>
       </div>
     </div>
   </section>
@@ -374,6 +372,7 @@ const gradeCatalogo = [...document.querySelectorAll('[data-wix-products]')];
 const galeriaCatalogo = $('[data-wix-gallery]');
 const statusGaleria = $('[data-wix-gallery-status]');
 const galeriaReformas = $('[data-wix-reformas-carousel]');
+const paresReformas = $('[data-wix-reformas-pares]');
 const seletorBrinquedo = $('#selecionar-brinquedo');
 const botaoAdicionarBrinquedo = $('#adicionar-brinquedo');
 const feedbackCarrinho = $('#cart-feedback');
@@ -397,11 +396,10 @@ const mostrarCarrosselReformas = (reformas) => {
 
   galeriaReformas.innerHTML = `<div class="reformas-slides" aria-live="off">${reformas.map((reforma, indice) => `<figure class="reformas-slide"${indice ? ' hidden' : ''} role="group" aria-roledescription="slide" aria-label="${indice + 1} de ${reformas.length}">
     <img src="${esc(reforma.imagem)}" alt="${esc(reforma.alt)}"${indice ? ' loading="lazy"' : ' fetchpriority="high"'}>
-    <figcaption><strong>${esc(reforma.titulo)}</strong>${reforma.legenda ? `<span>${esc(reforma.legenda)}</span>` : ''}</figcaption>
   </figure>`).join('')}</div>
   <div class="reformas-carousel-controles"${reformas.length === 1 ? ' hidden' : ''}>
     <button class="reformas-seta" type="button" data-reforma-prev aria-label="Foto anterior">←</button>
-    <div class="reformas-pontos" aria-label="Escolher foto">${reformas.map((reforma, indice) => `<button type="button" data-reforma-slide="${indice}" aria-label="Mostrar foto ${indice + 1}: ${esc(reforma.titulo)}"${indice === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
+    <div class="reformas-pontos" aria-label="Escolher foto">${reformas.map((reforma, indice) => `<button type="button" data-reforma-slide="${indice}" aria-label="Mostrar foto ${indice + 1}"${indice === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
     <span class="reformas-contador" aria-live="polite">1 / ${reformas.length}</span>
     <button class="reformas-auto" type="button" data-reforma-toggle>...</button>
     <button class="reformas-seta" type="button" data-reforma-next aria-label="Próxima foto">→</button>
@@ -488,6 +486,33 @@ const mostrarCarrosselReformas = (reformas) => {
   document.addEventListener('visibilitychange', iniciar);
   movimentoReduzido.addEventListener('change', iniciar);
   iniciar();
+};
+
+const mostrarParesReformas = (reformas) => {
+  if (!paresReformas) return;
+
+  const grupos = new Map();
+  for (const reforma of reformas) {
+    if (!reforma.comparacao) continue;
+    const grupo = grupos.get(reforma.comparacao.id) || {};
+    grupo[reforma.comparacao.etapa] = reforma;
+    grupos.set(reforma.comparacao.id, grupo);
+  }
+
+  const pares = [...grupos.values()].filter((grupo) => grupo.antes && grupo.depois);
+  if (!pares.length) {
+    mostrarStatus(paresReformas, 'As fotos de antes e depois serão exibidas aqui quando forem publicadas no Wix.');
+    return;
+  }
+
+  paresReformas.innerHTML = pares.map(({ antes, depois }) => `<article class="reformas-par">
+    <h3>${esc(antes.titulo.replace(/\s+Antes$/i, ''))}</h3>
+    <div class="reformas-comparacao">
+      <figure><img src="${esc(antes.imagem)}" alt="${esc(antes.alt)}" loading="lazy"><figcaption>Antes</figcaption></figure>
+      <figure><img src="${esc(depois.imagem)}" alt="${esc(depois.alt)}" loading="lazy"><figcaption>Depois</figcaption></figure>
+    </div>
+    ${antes.legenda || depois.legenda ? `<p>${esc(depois.legenda || antes.legenda)}</p>` : ''}
+  </article>`).join('');
 };
 
 const salvarCarrinho = () => {
@@ -672,10 +697,14 @@ if (gradeCatalogo.length || galeriaCatalogo || seletorBrinquedo) {
 }
 if (galeriaReformas) {
   carregarReformasWix()
-    .then(mostrarCarrosselReformas)
+    .then((reformas) => {
+      mostrarCarrosselReformas(reformas.filter((reforma) => !reforma.comparacao));
+      mostrarParesReformas(reformas);
+    })
     .catch((erro) => {
       console.error('Não foi possível carregar as fotos de reformas do Wix.', erro);
       mostrarStatus(galeriaReformas, 'Não foi possível carregar as fotos das reformas. Confira a coleção e tente novamente.', true);
+      mostrarStatus(paresReformas, 'Não foi possível carregar as fotos de reformas. Confira a coleção e tente novamente.', true);
     });
 }
 

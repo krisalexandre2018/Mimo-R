@@ -37,7 +37,7 @@ const mapProduct = (item) => {
     throw new Error('A coleção Brinquedos contém um item sem título.');
   }
 
-  const rawOrder = getField(record, 'ordem', 'Order');
+  const rawOrder = getField(record, 'ordem', 'order', 'Order');
   const order = rawOrder === '' ? null : Number(rawOrder);
   const rawValue = String(getField(record, 'valor', 'Valor') || '').trim();
   const value = !rawValue || /^solicitar orçamento$/i.test(rawValue)
@@ -58,25 +58,30 @@ const mapProduct = (item) => {
 
 const mapReforma = (item) => {
   const record = item?.data && typeof item.data === 'object' ? item.data : item;
-  const title = getField(record, 'title', 'Title', 'titulo', 'Titulo');
+  const title = String(getField(record, 'title', 'Title', 'titulo', 'Titulo')).trim();
   const image = imageUrl(getField(record, 'image', 'Image', 'foto', 'Foto'));
 
-  if (typeof title !== 'string' || !title.trim()) {
+  if (!title) {
     throw new Error('A coleção Reformas contém um item sem título.');
   }
   if (!image) {
-    throw new Error(`O registro "${title.trim()}" da coleção Reformas não tem uma imagem válida.`);
+    throw new Error(`O registro "${title}" da coleção Reformas não tem uma imagem válida.`);
   }
 
-  const rawOrder = getField(record, 'ordem', 'Order');
+  const rawOrder = getField(record, 'ordem', 'order', 'Order');
   const order = rawOrder === '' ? null : Number(rawOrder);
+  const comparacao = title.match(/^Imagem\s*(\d+)\s*(Antes|Depois)$/i);
 
   return {
     id: String(item?._id || item?.id || record._id || title),
-    titulo: title.trim(),
+    titulo: title,
     imagem: image,
     alt: String(getField(record, 'imagem_alt', 'Image Alt Text', 'imageAltText') || title).trim(),
     legenda: String(getField(record, 'description', 'Description', 'legenda', 'Legenda') || '').trim(),
+    comparacao: comparacao ? {
+      id: comparacao[1],
+      etapa: comparacao[2].toLowerCase(),
+    } : null,
     ordem: Number.isFinite(order) ? order : null,
   };
 };
@@ -117,7 +122,14 @@ export async function carregarReformasWix() {
     .limit(100)
     .find();
 
-  const reformas = result.items.map(mapReforma);
+  const reformas = result.items
+    .filter((item) => {
+      const record = item?.data && typeof item.data === 'object' ? item.data : item;
+      const title = String(getField(record, 'title', 'Title', 'titulo', 'Titulo')).trim();
+      const image = getField(record, 'image', 'Image', 'foto', 'Foto');
+      return title || image;
+    })
+    .map(mapReforma);
 
   if (reformas.every((reforma) => reforma.ordem !== null)) {
     reformas.sort((a, b) => a.ordem - b.ordem);
